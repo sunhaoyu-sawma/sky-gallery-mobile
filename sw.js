@@ -1,4 +1,4 @@
-const version = "f7c0f5593c4c4b";
+const version = "a09af785bb18dd";
 const files = ["./index.html","./stories.html","./icon-192.png","./icon-512.png","./icon.svg","./manifest.webmanifest","./assets/artworks--3oZEfIA.js","./assets/full.esm-DoFl4RTa.js","./assets/gallery-CbLTQJSY.js","./assets/loop-v4-Csqv4ZG1.js","./assets/main-BH41A1Qj.js","./assets/main-C_95TAuv.css","./assets/mobile-library-DiIYCivV.js","./assets/mobile-updates-B3onW-Yh.js","./assets/modulepreload-polyfill-B5Qt9EMX.js","./assets/stories-9tG6SMnf.js","./assets/stories-IcpcYUCT.css","./assets/three.module-C9ybw3Nu.js","./artworks/thumbnails/01.webp","./artworks/thumbnails/02.webp","./artworks/thumbnails/03.webp","./artworks/thumbnails/04.webp","./artworks/thumbnails/05.webp","./artworks/thumbnails/06.webp","./artworks/thumbnails/09.webp","./artworks/thumbnails/10.webp","./artworks/thumbnails/11.webp"];
 // The build prepends the revision and the immutable list of shell files.
 const scope = self.registration.scope;
@@ -47,10 +47,10 @@ async function openPage(request, fallback) {
   try {
     const response = await fetch(request, {cache: 'no-cache', signal: controller.signal});
     if (response.ok) return response;
-    const cached = await caches.match(fallback, {cacheName});
+    const cached = await caches.match(fallback, {cacheName, ignoreVary: true});
     return cached || response;
   } catch (error) {
-    const cached = await caches.match(fallback, {cacheName});
+    const cached = await caches.match(fallback, {cacheName, ignoreVary: true});
     if (cached) return cached;
     throw error;
   } finally {
@@ -66,12 +66,12 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate' && url.origin === self.location.origin && page) {
     event.respondWith(openPage(request, page));
   } else if (shell.has(url.href)) {
-    event.respondWith(caches.match(request, {cacheName}).then(saved => saved || fetch(request)));
+    event.respondWith(caches.match(request, {cacheName, ignoreVary: true}).then(saved => saved || fetch(request)));
   } else if (url.href.startsWith(absolute('./assets/'))) {
     // Only consult caches from this gallery for files used by a still-open older page.
     event.respondWith((async () => {
       for (const key of await galleryCaches()) {
-        const saved = await caches.match(request, {cacheName: key});
+        const saved = await caches.match(request, {cacheName: key, ignoreVary: true});
         if (saved) return saved;
       }
       return fetch(request);
